@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -32,9 +32,9 @@ class ProductController extends Controller
         return view('admin.products.create');
     }
 
-    public function store(Request $request)
+    public function store(ProductRequest $request)
     {
-        $validated = $request->validate($this->rules());
+        $validated = $request->validated();
 
         $validated['slug'] = Str::slug($validated['name']);
         $validated['is_featured'] = $request->boolean('is_featured');
@@ -53,9 +53,9 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(ProductRequest $request, Product $product)
     {
-        $validated = $request->validate($this->rules($product));
+        $validated = $request->validated();
 
         $validated['slug'] = Str::slug($validated['name']);
         $validated['is_featured'] = $request->boolean('is_featured');
@@ -74,16 +74,5 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index')
             ->with('success', "Produk {$product->name} berhasil dihapus.");
-    }
-
-    private function rules(?Product $product = null): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:100', Rule::unique('products', 'name')->ignore($product?->id)],
-            'category' => ['required', Rule::in(array_keys(Product::CATEGORIES))],
-            'price' => ['required', 'integer', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'description' => ['nullable', 'string', 'max:1000'],
-        ];
     }
 }

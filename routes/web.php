@@ -32,7 +32,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->mid
 | Panel admin (wajib login)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'catat'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('products', AdminProductController::class)->except(['show', 'destroy']);
